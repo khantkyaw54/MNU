@@ -174,6 +174,12 @@ export default function CameraTest({ onClose, photos, setPhotos }) {
         );
     };
 
+    const allSelected = photos.length > 0 && selected.length === photos.length;
+
+    const toggleSelectAll = () => {
+        setSelected(allSelected ? [] : photos.map((_, i) => i));
+    };
+
     const deleteSelected = () => {
         if (selected.length === 0) return;
         const text = `Delete ${selected.length} photo${selected.length > 1 ? "s" : ""}?`;
@@ -349,9 +355,23 @@ export default function CameraTest({ onClose, photos, setPhotos }) {
                                     <CloseIcon />
                                 </button>
 
-                                <h2 style={{ margin: 0, fontSize: 18, flex: 1 }}>
-                                    {selected.length} selected
-                                </h2>
+                                <button
+                                    onClick={toggleSelectAll}
+                                    style={{
+                                        height: 40,
+                                        padding: "0 16px",
+                                        borderRadius: 20,
+                                        border: "none",
+                                        background: "rgba(255,255,255,0.15)",
+                                        color: "#fff",
+                                        fontSize: 15,
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    {allSelected ? "Deselect all" : "Select all"}
+                                </button>
+
+                                <div style={{ flex: 1 }} />
 
                                 <button
                                     onClick={deleteSelected}
