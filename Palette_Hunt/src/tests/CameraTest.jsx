@@ -26,7 +26,7 @@ export default function CameraTest() {
             setActive(true);
             setError("");
         } catch (err) {
-            setError("Camera access failed: " + err.message);
+            setError("Falha ao acessar a câmera: " + err.message);
         }
     };
 
@@ -40,42 +40,12 @@ export default function CameraTest() {
         setPhoto(canvas.toDataURL("image/png"));
     };
 
-    // turns the camera on automatically when the app opens
-    useEffect(() => {
-        let cancelled = false;
-
-        const init = async () => {
-            try {
-                const mediaStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "environment" } },
-                    audio: false,
-                });
-
-                if (cancelled) {
-                    mediaStream.getTracks().forEach((t) => t.stop());
-                    return;
-                }
-
-                streamRef.current = mediaStream;
-                videoRef.current.srcObject = mediaStream;
-                setActive(true);
-                setError("");
-            } catch (err) {
-                if (!cancelled) setError("Camera access failed: " + err.message);
-            }
-        };
-
-        init();
-
-        return () => {
-            cancelled = true;
-            stopCamera();
-        };
-    }, []);
+    // desliga a câmera quando o componente sai da tela
+    useEffect(() => stopCamera, []);
 
     return (
         <div>
-            <h2>Camera Test</h2>
+            <h2>Camera</h2>
 
             <video
                 ref={videoRef}
@@ -86,13 +56,13 @@ export default function CameraTest() {
             />
 
             <div>
-                {active ? (
-                    <>
-                        <button onClick={takePhoto}>Take Photo</button>
-                        <button onClick={stopCamera}>Stop Camera</button>
-                    </>
+                {!active ? (
+                    <button onClick={startCamera}>Ligar câmera</button>
                 ) : (
-                    <button onClick={startCamera}>Start Camera</button>
+                    <>
+                        <button onClick={takePhoto}>Tirar foto</button>
+                        <button onClick={stopCamera}>Desligar</button>
+                    </>
                 )}
             </div>
 
@@ -100,11 +70,7 @@ export default function CameraTest() {
 
             <canvas ref={canvasRef} style={{ display: "none" }} />
             {photo && (
-                <img
-                    src={photo}
-                    alt="Captured photo"
-                    style={{ width: "100%", maxWidth: "500px" }}
-                />
+                <img src={photo} alt="Foto tirada" style={{ width: "100%", maxWidth: "500px" }} />
             )}
         </div>
     );

@@ -1,72 +1,98 @@
-
-import { useState } from "react";
-import {
-    MapContainer,
-    TileLayer,
-    Marker,
-    useMap
-} from "react-leaflet";
-
+import { useEffect, useRef } from "react";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-function MapUpdater({ position }) {
-    const map = useMap();
+const DEFAULT_CENTER = [35.6812, 139.7671]; // Tokyo (until the GPS is found)
 
-    if (position) {
-        map.setView(position, 16);
-    }
+// Your position: dark dot with a soft gray circle around it
+const userIcon = L.divIcon({
+    className: "",
+    html: `
+    <div style="width:72px;height:72px;border-radius:50%;
+                background:rgba(0,0,0,0.08);
+                display:flex;align-items:center;justify-content:center;">
+      <div style="width:18px;height:18px;border-radius:50%;
+                  background:#333;border:2px solid #fff;"></div>
+    </div>`,
+    iconSize: [72, 72],
+    iconAnchor: [36, 36],
+});
 
-    return null;
-}
+export default function MapTest({ locateSignal = 0 }) {
+    const containerRef = useRef(null);
+    const mapRef = useRef(null);
+    const markerRef = useRef(null);
+    const positionRef = useRef(null);
 
-export default function MapTest() {
-    const [position, setPosition] = useState(null);
-    const [error, setError] = useState("");
+    // Creates the map once
+    useEffect(() => {
+        const map = L.map(containerRef.current, {
+            center: DEFAULT_CENTER,
+            zoom: 17,
+            zoomControl: false,
+            attributionControl: false,
+        });
 
-    const getLocation = () => {
-        navigator.geolocation.getCurrentPosition(
-            (result) => {
-                setPosition([
-                    result.coords.latitude,
-                    result.coords.longitude
-                ]);
-                setError("");
+        // Map tiles WITHOUT any text
+        L.tileLayer(
+            "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",
+            { subdomains: "abcd", maxZoom: 20 }
+        ).addTo(map);
+
+        // Small credit (required by the map license), kept at the top
+        L.control
+            .attribution({ position: "topright", prefix: false })
+            .addAttribution("© OpenStreetMap contributors © CARTO")
+            .addTo(map);
+
+        mapRef.current = map;
+
+        // Follows the user's position
+        let firstFix = true;
+        const watchId = navigator.geolocation?.watchPosition(
+            (pos) => {
+                const latlng = [pos.coords.latitude, pos.coords.longitude];
+                positionRef.current = latlng;
+
+                if (!markerRef.current) {
+                    markerRef.current = L.marker(latlng, {
+                        icon: userIcon,
+                        interactive: false,
+                    }).addTo(map);
+                } else {
+                    markerRef.current.setLatLng(latlng);
+                }
+
+                if (firstFix) {
+                    map.setView(latlng, 17);
+                    firstFix = false;
+                }
             },
-            (err) => setError(err.message)
+            (err) => console.warn("Location error:", err.message),
+            { enableHighAccuracy: true }
         );
-    };
+
+        return () => {
+            if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
+            map.remove();
+            mapRef.current = null;
+            markerRef.current = null;
+        };
+    }, []);
+
+    // "My location" button: goes back to the current position
+    useEffect(() => {
+        if (locateSignal === 0) return;
+        if (mapRef.current && positionRef.current) {
+            mapRef.current.flyTo(positionRef.current, 17);
+        }
+    }, [locateSignal]);
 
     return (
-        <div>
-            <h2>Map & GPS Test</h2>
-
-            <button onClick={getLocation}>
-                Get My Location
-            </button>
-
-            {position && (
-                <p>
-                    Latitude: {position[0]} <br />
-                    Longitude: {position[1]}
-                </p>
-            )}
-
-            {error && <p>{error}</p>}
-
-            <MapContainer
-                center={position || [35.6812, 139.7671]}
-                zoom={13}
-                style={{ height: "400px", width: "100%" }}
-            >
-                <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-
-                {position && <Marker position={position} />}
-
-                <MapUpdater position={position} />
-            </MapContainer>
-        </div>
+        <div
+            ref={containerRef}
+            // zIndex 0 keeps the map below the buttons
+            style={{ width: "100%", height: "100%", position: "relative", zIndex: 0 }}
+        />
     );
 }
