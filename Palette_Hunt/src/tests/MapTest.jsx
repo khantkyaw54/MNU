@@ -1,72 +1,55 @@
 
-import { useState } from "react";
-import {
-    MapContainer,
-    TileLayer,
-    Marker,
-    useMap
-} from "react-leaflet";
+import { useEffect, useRef, useState } from "react";
+import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 
-import "leaflet/dist/leaflet.css";
+export default function GoogleMap() {
+    const mapRef = useRef(null);
+    const [message, setMessage] = useState("Loading map...");
 
-function MapUpdater({ position }) {
-    const map = useMap();
+    useEffect(() => {
+        async function loadMap() {
+            try {
+                setOptions({
+                    key: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
+                });
 
-    if (position) {
-        map.setView(position, 16);
-    }
+                const { Map } = await importLibrary("maps");
 
-    return null;
-}
+                const tokyo = {
+                    lat: 35.6812,
+                    lng: 139.7671,
+                };
 
-export default function MapTest() {
-    const [position, setPosition] = useState(null);
-    const [error, setError] = useState("");
+                new Map(mapRef.current, {
+                    center: tokyo,
+                    zoom: 13,
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                });
 
-    const getLocation = () => {
-        navigator.geolocation.getCurrentPosition(
-            (result) => {
-                setPosition([
-                    result.coords.latitude,
-                    result.coords.longitude
-                ]);
-                setError("");
-            },
-            (err) => setError(err.message)
-        );
-    };
+                setMessage("Google Map loaded successfully!");
+            } catch (error) {
+                console.error("Google Maps error:", error);
+                setMessage("Map loading failed. Check the console.");
+            }
+        }
+
+        loadMap();
+    }, []);
 
     return (
         <div>
-            <h2>Map & GPS Test</h2>
+            <h2>PALETTE HUNT Map</h2>
+            <p>{message}</p>
 
-            <button onClick={getLocation}>
-                Get My Location
-            </button>
-
-            {position && (
-                <p>
-                    Latitude: {position[0]} <br />
-                    Longitude: {position[1]}
-                </p>
-            )}
-
-            {error && <p>{error}</p>}
-
-            <MapContainer
-                center={position || [35.6812, 139.7671]}
-                zoom={13}
-                style={{ height: "400px", width: "100%" }}
-            >
-                <TileLayer
-                    attribution='&copy; OpenStreetMap contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-
-                {position && <Marker position={position} />}
-
-                <MapUpdater position={position} />
-            </MapContainer>
+            <div
+                ref={mapRef}
+                style={{
+                    width: "100%",
+                    height: "450px",
+                    borderRadius: "12px",
+                }}
+            />
         </div>
     );
 }
