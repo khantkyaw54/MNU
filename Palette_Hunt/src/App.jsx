@@ -58,6 +58,8 @@ function LocateIcon() {
 function App() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [locateSignal, setLocateSignal] = useState(0);
+  const [photos, setPhotos] = useState([]);
+
 
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
@@ -68,16 +70,12 @@ function App() {
 
       {/* Camera screen (opens over the map, only mounted when open) */}
       {cameraOpen && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 20,
-            background: "#000",
-            overflow: "auto",
-          }}
-        >
-          <CameraTest />
+        <div style={{ position: "absolute", inset: 0, zIndex: 40 }}>
+          <CameraTest
+            onClose={() => setCameraOpen(false)}
+            photos={photos}
+            setPhotos={setPhotos}
+          />
         </div>
       )}
 
