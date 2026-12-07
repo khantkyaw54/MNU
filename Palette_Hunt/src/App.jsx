@@ -4,7 +4,8 @@ import MapTest from "./tests/MapTest";
 import CollectionPage from "./pages/CollectionPage";
 import PalettePage from "./pages/PalettePage";
 import SettingsPage from "./pages/SettingsPage";
-import { COLORS, EASE } from "./pages/shared";
+import Onboarding from "./pages/Onboarding";
+import { COLORS, EASE, THEMES } from "./pages/shared";
 
 const BUTTON_SIZE = 60;
 const BUTTON_GAP = 85;
@@ -30,14 +31,14 @@ const barButtonStyle = (active) => ({
   height: 44,
   borderRadius: "50%",
   border: "none",
-  background: active ? "rgba(0,0,0,0.07)" : "transparent",
-  color: "#222",
+  background: active ? COLORS.active : "transparent",
+  color: COLORS.text,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   padding: 0,
   cursor: "pointer",
-  transition: "background 250ms ease",
+  transition: "background 250ms ease, color 350ms ease",
 });
 
 const svgProps = {
@@ -134,12 +135,51 @@ const INITIAL_PALETTES = [
 const randomColor = () =>
   `hsl(${Math.floor(Math.random() * 360)} ${30 + Math.random() * 30}% ${35 + Math.random() * 40}%)`;
 
+const THEME_KEY = "palette-hunt-theme";
+const ONBOARDING_KEY = "palette-hunt-onboarded";
+
 export default function App() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState(null); // null = mapa | "collection" | "palette" | "settings"
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef(null);
+
+  // Tema: "light" (ライト) ou "dark" (ブラック), salvo no aparelho
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  const changeTheme = (value) => {
+    setTheme(value);
+    try {
+      localStorage.setItem(THEME_KEY, value);
+    } catch {
+      // sem armazenamento: o tema só vale nesta sessão
+    }
+  };
+
+  // Onboarding: aparece só na primeira vez (ou quando reaberto nas Settings)
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return localStorage.getItem(ONBOARDING_KEY) !== "done";
+    } catch {
+      return true;
+    }
+  });
+
+  const finishOnboarding = () => {
+    setShowOnboarding(false);
+    try {
+      localStorage.setItem(ONBOARDING_KEY, "done");
+    } catch {
+      // sem armazenamento: vai aparecer de novo na próxima vez
+    }
+  };
 
   const [locateSignal, setLocateSignal] = useState(0);
   const [photos, setPhotos] = useState([]);
@@ -218,7 +258,7 @@ export default function App() {
     maxWidth: 420,
     height: 56,
     borderRadius: 28,
-    background: "rgba(255,255,255,0.85)",
+    background: COLORS.bar,
     backdropFilter: "blur(8px)",
     WebkitBackdropFilter: "blur(8px)",
     boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
@@ -228,7 +268,7 @@ export default function App() {
       ? "scale(1, 1) translateY(0)"
       : "scale(0.45, 0.6) translateY(10px)",
     pointerEvents: menuOpen ? "auto" : "none",
-    transition: `transform ${DURATION}ms ${EASE}, opacity ${DURATION * 0.5}ms ease`,
+    transition: `transform ${DURATION}ms ${EASE}, opacity ${DURATION * 0.5}ms ease, background 350ms ease`,
     transitionDelay: menuOpen ? "100ms" : "0ms",
   };
 
@@ -242,7 +282,14 @@ export default function App() {
   });
 
   return (
-    <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        overflow: "hidden",
+        ...THEMES[theme], // aplica as variáveis de cor do tema
+      }}
+    >
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Jost:wght@600;800&display=swap');
         .tap { transition: transform 120ms ease; }
@@ -271,6 +318,8 @@ export default function App() {
             inset: 0,
             zIndex: 20,
             background: COLORS.bg,
+            color: COLORS.text,
+            transition: "background 350ms ease, color 350ms ease",
             overflowY: "auto",
             WebkitOverflowScrolling: "touch",
             boxSizing: "border-box",
@@ -295,7 +344,13 @@ export default function App() {
               onAdd={addPalette}
             />
           )}
-          {page === "settings" && <SettingsPage />}
+          {page === "settings" && (
+            <SettingsPage
+              theme={theme}
+              onThemeChange={changeTheme}
+              onShowTutorial={() => setShowOnboarding(true)}
+            />
+          )}
         </div>
       )}
 
@@ -439,6 +494,9 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Onboarding (por cima de tudo) */}
+      {showOnboarding && <Onboarding onFinish={finishOnboarding} />}
     </div>
   );
 }

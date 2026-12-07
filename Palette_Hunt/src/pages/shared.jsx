@@ -1,10 +1,39 @@
+// As cores usam variáveis CSS, que o App.jsx troca conforme o tema
 export const COLORS = {
-    bg: "#F4EDE6",
-    card: "#FFFFFF",
-    cardSoft: "#F9F4EE",
-    tabs: "#ECE5DE",
-    text: "#1A1A1A",
-    muted: "#8A817A",
+    bg: "var(--bg)",
+    card: "var(--card)",
+    cardSoft: "var(--card-soft)",
+    tabs: "var(--tabs)",
+    tabActive: "var(--tab-active)",
+    text: "var(--text)",
+    muted: "var(--muted)",
+    bar: "var(--bar)",
+    active: "var(--active)",
+};
+
+export const THEMES = {
+    light: {
+        "--bg": "#F4EDE6",
+        "--card": "#FFFFFF",
+        "--card-soft": "#F9F4EE",
+        "--tabs": "#ECE5DE",
+        "--tab-active": "#FFFFFF",
+        "--text": "#1A1A1A",
+        "--muted": "#8A817A",
+        "--bar": "rgba(255,255,255,0.85)",
+        "--active": "rgba(0,0,0,0.07)",
+    },
+    dark: {
+        "--bg": "#161412",
+        "--card": "#26221F",
+        "--card-soft": "#211E1B",
+        "--tabs": "#2A2623",
+        "--tab-active": "#3A3531",
+        "--text": "#F2EBE4",
+        "--muted": "#9A918A",
+        "--bar": "rgba(38,34,31,0.85)",
+        "--active": "rgba(255,255,255,0.12)",
+    },
 };
 
 export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -37,7 +66,7 @@ export function PageHeader({ title, right }) {
     );
 }
 
-// Abas "すべて / お気に入り" com a pílula branca deslizando
+// Abas "すべて / お気に入り" com a pílula deslizando
 export function Tabs({ value, onChange, options }) {
     const index = Math.max(
         0,
@@ -53,6 +82,7 @@ export function Tabs({ value, onChange, options }) {
                 borderRadius: 20,
                 background: COLORS.tabs,
                 marginBottom: 18,
+                transition: "background 350ms ease",
             }}
         >
             <div
@@ -63,10 +93,10 @@ export function Tabs({ value, onChange, options }) {
                     width: `${100 / options.length}%`,
                     height: "100%",
                     borderRadius: 20,
-                    background: "#fff",
+                    background: COLORS.tabActive,
                     boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
                     transform: `translateX(${index * 100}%)`,
-                    transition: `transform 350ms ${EASE}`,
+                    transition: `transform 350ms ${EASE}, background 350ms ease`,
                 }}
             />
             {options.map((o) => (

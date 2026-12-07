@@ -117,7 +117,7 @@ function Row({ icon, label, value, right, onClick }) {
     );
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({ theme, onThemeChange, onShowTutorial }) {
     const soon = (name) => () => console.log(`${name} coming soon`);
 
     return (
@@ -134,7 +134,7 @@ export default function SettingsPage() {
             </Section>
 
             <Section title="サポート">
-                <Row icon={<HelpIcon />} label="アプリの使い方" right={<ChevronIcon />} onClick={soon("Help")} />
+                <Row icon={<HelpIcon />} label="アプリの使い方" right={<ChevronIcon />} onClick={onShowTutorial} />
                 <Row icon={<ShieldIcon />} label="プライバシーポリシー" right={<ExternalIcon />} onClick={soon("Privacy policy")} />
                 <Row icon={<DocIcon />} label="利用規約" right={<ExternalIcon />} onClick={soon("Terms")} />
             </Section>
