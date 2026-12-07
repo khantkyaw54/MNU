@@ -5,6 +5,7 @@ import CollectionPage from "./pages/CollectionPage";
 import PalettePage from "./pages/PalettePage";
 import SettingsPage from "./pages/SettingsPage";
 import Onboarding from "./pages/Onboarding";
+import SplashScreen from "./pages/SplashScreen";
 import { COLORS, EASE, THEMES } from "./pages/shared";
 
 const BUTTON_SIZE = 60;
@@ -140,6 +141,7 @@ const ONBOARDING_KEY = "palette-hunt-onboarded";
 
 export default function App() {
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState(null); // null = mapa | "collection" | "palette" | "settings"
   const [leaving, setLeaving] = useState(false);
@@ -497,6 +499,8 @@ export default function App() {
 
       {/* Onboarding (por cima de tudo) */}
       {showOnboarding && <Onboarding onFinish={finishOnboarding} />}
+      {/* Tela de carregamento (por cima de tudo, toda vez que abre) */}
+      {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
     </div>
   );
 }
