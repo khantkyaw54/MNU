@@ -1,0 +1,163 @@
+.onboarding {
+    --onboarding-bg: #f4ede4;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--onboarding-bg);
+    color: #050505;
+    overflow: hidden;
+    font-family: Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.onboarding-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 520px);
+    height: 100vh;
+    height: 100svh;
+    min-height: 680px;
+    margin: 0 auto;
+    padding: 0 8% 2.2%;
+    box-sizing: border-box;
+}
+
+.skip-button {
+    position: absolute;
+    top: max(8.5%, 52px);
+    right: 8%;
+    z-index: 2;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: #050505;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.onboarding-image {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 30px;
+}
+
+/* The first two slides use a tall feature image, matching the reference. */
+.onboarding-content[data-slide="0"] .onboarding-image {
+    height: 52%;
+    margin-top: 15%;
+}
+
+.onboarding-content[data-slide="1"] .onboarding-image {
+    height: 55%;
+    margin-top: 18%;
+}
+
+/* Create uses compact palette cards; contain the original artwork. */
+.onboarding-content[data-slide="2"] .onboarding-image {
+    height: 43%;
+    margin-top: 21%;
+    object-fit: contain;
+}
+
+.onboarding-label {
+    flex: 0 0 auto;
+    margin: 2.5% 0 0;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 900;
+}
+
+.onboarding-description {
+    position: absolute;
+    top: 76%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 23px;
+    line-height: 1.4;
+    font-weight: 800;
+}
+
+.onboarding-content[data-slide="1"] .onboarding-description {
+    top: 76%;
+}
+
+.onboarding-content[data-slide="2"] .onboarding-description {
+    top: 76%;
+}
+
+.onboarding-dots {
+    position: absolute;
+    top: 86%;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.dot.active {
+    background: #050505;
+    transform: scale(1.15);
+}
+
+.onboarding-next {
+    position: absolute;
+    left: 8%;
+    bottom: 2.2%;
+    width: 84%;
+    height: 7%;
+    min-height: 58px;
+    border: 0;
+    border-radius: 29px;
+    background: #050505;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.onboarding-next:active {
+    transform: scale(0.985);
+}
+
+@media (max-height: 760px) {
+    .onboarding-content {
+        min-height: 620px;
+    }
+
+    .onboarding-description {
+        font-size: 20px;
+    }
+
+    .onboarding-next {
+        min-height: 52px;
+    }
+}
+
+@media (max-width: 380px) {
+    .onboarding-content {
+        padding-right: 7%;
+        padding-left: 7%;
+    }
+
+    .onboarding-description {
+        font-size: 21px;
+    }
+}

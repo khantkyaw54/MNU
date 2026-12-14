@@ -1,18 +1,31 @@
 
-import CameraTest from "./tests/CameraTest";
-import MapTest from "./tests/MapTest";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import Onboarding from "./pages/Onboarding";
+import Home from "./pages/Home";
+
+function AppContent() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <Onboarding />
+        }
+      />
+
+      <Route path="/home" element={<Home />} />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
 function App() {
   return (
-    <main style={{ padding: "20px" }}>
-      <h1>PALETTE HUNT — Technical Tests</h1>
-
-      <CameraTest />
-
-      <hr />
-
-      <MapTest />
-    </main>
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
 
