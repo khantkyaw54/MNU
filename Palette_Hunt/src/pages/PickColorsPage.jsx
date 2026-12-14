@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { COLORS, PageHeader } from "./shared";
-
-const TEST_COLORS = [
-    "#B9A7C2", "#D4C4D8", "#A3AD94",
-    "#DDAF95", "#E5CE9E", "#8FA8B2",
-    "#BD8378", "#758463", "#E2D1BE",
-    "#2F3A1E", "#C48A4A", "#4A5A64", "#EDE3D8", "#4A4F48",
-];
+import { getCollectionColors } from "./collectionColors";
 
 const MAX = 5;
 const MIN = 2;
@@ -35,9 +29,7 @@ export default function PickColorsPage({ photos, onSave }) {
     const [selected, setSelected] = useState([]);
 
     // Todas as cores das fotos, sem repetir
-const allColors = Array.from(
-        new Set(photos.flatMap((p) => p.colors || TEST_COLORS))
-    );
+    const allColors = getCollectionColors(photos);
 
     // Ignora cores de fotos que foram apagadas
     const chosen = selected.filter((c) => allColors.includes(c));
