@@ -7,6 +7,7 @@ import SettingsPage from "./pages/SettingsPage";
 import Onboarding from "./pages/Onboarding";
 import SplashScreen from "./pages/SplashScreen";
 import { COLORS, EASE, THEMES } from "./pages/shared";
+import CreatePalettePage from "./pages/CreatePalettePage";
 
 const BUTTON_SIZE = 60;
 const BUTTON_GAP = 85;
@@ -346,7 +347,7 @@ export default function App() {
             <PalettePage
               palettes={palettes}
               onToggleFavorite={toggleFavoritePalette}
-              onAdd={addPalette}
+              onAdd={() => openPage("create")}
             />
           )}
           {page === "settings" && (
@@ -354,6 +355,17 @@ export default function App() {
               theme={theme}
               onThemeChange={changeTheme}
               onShowTutorial={() => setShowOnboarding(true)}
+            />
+          )}
+          {page === "create" && (
+            <CreatePalettePage
+              onManual={() => {
+                // TODO: tela "自分でつくる" (ainda não existe)
+              }}
+              onAuto={() => {
+                addPalette();          // por enquanto gera uma paleta aleatória
+                openPage("palette");   // e volta para a lista
+              }}
             />
           )}
         </div>
