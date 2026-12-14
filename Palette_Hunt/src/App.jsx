@@ -8,6 +8,11 @@ import Onboarding from "./pages/Onboarding";
 import SplashScreen from "./pages/SplashScreen";
 import { COLORS, EASE, THEMES } from "./pages/shared";
 import CreatePalettePage from "./pages/CreatePalettePage";
+import PickColorsPage from "./pages/PickColorsPage";
+import AutoGeneratePage from "./pages/AutoGeneratePage";
+import EditPalettePage from "./pages/EditPalettePage";
+import SavePalettePage from "./pages/SavePalettePage";
+import PaletteDetailPage from "./pages/PaletteDetailPage";
 
 const BUTTON_SIZE = 60;
 const BUTTON_GAP = 85;
@@ -188,6 +193,8 @@ export default function App() {
   const [photos, setPhotos] = useState([]);
   const [favoritePhotoIds, setFavoritePhotoIds] = useState([]);
   const [palettes, setPalettes] = useState(INITIAL_PALETTES);
+  const [draftColors, setDraftColors] = useState([]);
+  const [detailId, setDetailId] = useState(null);
 
   const savePhoto = (photo) => {
     setPhotos((prev) => [photo, ...prev]);
@@ -211,13 +218,15 @@ export default function App() {
     );
   };
 
-  const addPalette = () => {
+  const addPalette = (colors, info = {}) => {
     setPalettes((prev) => [
       {
         id: Date.now(),
-        title: "パレットタイトル",
+        title: info.name || "パレットタイトル",
+        memo: info.memo || "",
+        createdAt: info.createdAt || "",
         favorite: false,
-        colors: Array.from({ length: 5 }, randomColor),
+        colors: colors || Array.from({ length: 5 }, randomColor),
       },
       ...prev,
     ]);
@@ -348,6 +357,10 @@ export default function App() {
               palettes={palettes}
               onToggleFavorite={toggleFavoritePalette}
               onAdd={() => openPage("create")}
+              onOpen={(id) => {
+                setDetailId(id);
+                openPage("detail");
+              }}
             />
           )}
           {page === "settings" && (
@@ -359,14 +372,48 @@ export default function App() {
           )}
           {page === "create" && (
             <CreatePalettePage
-              onManual={() => {
-                // TODO: tela "自分でつくる" (ainda não existe)
-              }}
-              onAuto={() => {
-                addPalette();          // por enquanto gera uma paleta aleatória
-                openPage("palette");   // e volta para a lista
+              onManual={() => openPage("manual")}
+              onAuto={() => openPage("auto")}
+            />
+          )}
+          {page === "manual" && (
+            <PickColorsPage
+              photos={photos}
+              onSave={(colors) => {
+                setDraftColors(colors);
+                openPage("edit");
               }}
             />
+          )}
+          {page === "auto" && (
+            <AutoGeneratePage
+              photos={photos}
+              onUse={(colors) => {
+                setDraftColors(colors);
+                openPage("edit");
+              }}
+            />
+          )}
+          {page === "edit" && (
+            <EditPalettePage
+              initialColors={draftColors}
+              onSave={(colors) => {
+                setDraftColors(colors);
+                openPage("save");
+              }}
+            />
+          )}
+          {page === "save" && (
+            <SavePalettePage
+              colors={draftColors}
+              onSave={(info) => {
+                addPalette(draftColors, info);
+                openPage("palette");
+              }}
+            />
+          )}
+          {page === "detail" && (
+            <PaletteDetailPage palette={palettes.find((p) => p.id === detailId)} />
           )}
         </div>
       )}
@@ -488,7 +535,7 @@ export default function App() {
                 <div style={barItemStyle(3)}>
                   <button
                     className="tap"
-                    style={barButtonStyle(page === "palette")}
+                    style={barButtonStyle(["palette", "create", "manual", "auto", "edit", "save", "detail"].includes(page))}
                     aria-label="Palette"
                     onClick={() => openPage("palette")}
                   >
