@@ -322,7 +322,10 @@ export default function App() {
             background: COLORS.bg,
             color: COLORS.text,
             transition: "background 350ms ease, color 350ms ease",
-            overflowY: "auto",
+            // Collection: topo fixo e só o meio rola. Outras páginas: rolam normalmente.
+            overflowY: page === "settings" ? "auto" : "hidden",
+            display: page === "settings" ? "block" : "flex",
+            flexDirection: "column",
             WebkitOverflowScrolling: "touch",
             boxSizing: "border-box",
             padding:

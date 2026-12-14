@@ -17,96 +17,116 @@ export default function PalettePage({ palettes, onToggleFavorite, onAdd }) {
     const list = tab === "fav" ? palettes.filter((p) => p.favorite) : palettes;
 
     return (
-        <>
-            <PageHeader
-                title="Palette"
-                right={
-                    <button
-                        className="tap"
-                        aria-label="Add palette"
-                        onClick={onAdd}
-                        style={{
-                            border: "none",
-                            background: "transparent",
-                            color: COLORS.text,
-                            padding: 4,
-                            cursor: "pointer",
-                            display: "flex",
-                        }}
-                    >
-                        <PlusIcon />
-                    </button>
-                }
-            />
-
-            <Tabs
-                value={tab}
-                onChange={setTab}
-                options={[
-                    { value: "all", label: "すべて" },
-                    { value: "fav", label: "お気に入り" },
-                ]}
-            />
-
-            {list.length === 0 ? (
-                <p style={{ textAlign: "center", color: COLORS.muted, fontSize: 13, marginTop: 60 }}>
-                    お気に入りはまだありません
-                </p>
-            ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                    {list.map((p, i) => (
-                        <div
-                            key={p.id}
+        <div
+            style={{
+                flex: 1,
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+            }}
+        >
+            {/* PARTE DE CIMA - fixa */}
+            <div style={{ flexShrink: 0 }}>
+                <PageHeader
+                    title="Palette"
+                    right={
+                        <button
+                            className="tap"
+                            aria-label="Add palette"
+                            onClick={onAdd}
                             style={{
-                                background: COLORS.cardSoft,
-                                borderRadius: 22,
-                                padding: 10,
-                                animation: "pageIn 450ms cubic-bezier(0.22,1,0.36,1) both",
-                                animationDelay: `${Math.min(i, 6) * 60}ms`,
+                                border: "none",
+                                background: "transparent",
+                                color: COLORS.text,
+                                padding: 4,
+                                cursor: "pointer",
+                                display: "flex",
                             }}
                         >
-                            <div
-                                style={{
-                                    display: "flex",
-                                    height: 76,
-                                    borderRadius: 12,
-                                    overflow: "hidden",
-                                }}
-                            >
-                                {p.colors.map((c, k) => (
-                                    <div key={k} style={{ flex: 1, background: c }} />
-                                ))}
-                            </div>
+                            <PlusIcon />
+                        </button>
+                    }
+                />
 
+                <Tabs
+                    value={tab}
+                    onChange={setTab}
+                    options={[
+                        { value: "all", label: "すべて" },
+                        { value: "fav", label: "お気に入り" },
+                    ]}
+                />
+            </div>
+
+            {/* MEIO - só isso rola */}
+            <div
+                style={{
+                    flex: 1,
+                    minHeight: 0,
+                    overflowY: "auto",
+                    WebkitOverflowScrolling: "touch",
+                }}
+            >
+                {list.length === 0 ? (
+                    <p style={{ textAlign: "center", color: COLORS.muted, fontSize: 13, marginTop: 60 }}>
+                        お気に入りはまだありません
+                    </p>
+                ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                        {list.map((p, i) => (
                             <div
+                                key={p.id}
                                 style={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    alignItems: "center",
-                                    padding: "8px 4px 0",
+                                    background: COLORS.cardSoft,
+                                    borderRadius: 22,
+                                    padding: 10,
+                                    animation: "pageIn 450ms cubic-bezier(0.22,1,0.36,1) both",
+                                    animationDelay: `${Math.min(i, 6) * 60}ms`,
                                 }}
                             >
-                                <span style={{ fontSize: 11, fontWeight: 700 }}>{p.title}</span>
-                                <button
-                                    className="tap"
-                                    aria-label="Favorite"
-                                    onClick={() => onToggleFavorite(p.id)}
+                                <div
                                     style={{
-                                        border: "none",
-                                        background: "transparent",
-                                        color: COLORS.text,
-                                        padding: 2,
-                                        cursor: "pointer",
                                         display: "flex",
+                                        height: 76,
+                                        borderRadius: 12,
+                                        overflow: "hidden",
                                     }}
                                 >
-                                    <HeartIcon filled={p.favorite} size={16} />
-                                </button>
+                                    {p.colors.map((c, k) => (
+                                        <div key={k} style={{ flex: 1, background: c }} />
+                                    ))}
+                                </div>
+
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        padding: "8px 4px 0",
+                                    }}
+                                >
+                                    <span style={{ fontSize: 11, fontWeight: 700 }}>{p.title}</span>
+                                    <button
+                                        className="tap"
+                                        aria-label="Favorite"
+                                        onClick={() => onToggleFavorite(p.id)}
+                                        style={{
+                                            border: "none",
+                                            background: "transparent",
+                                            color: COLORS.text,
+                                            padding: 2,
+                                            cursor: "pointer",
+                                            display: "flex",
+                                        }}
+                                    >
+                                        <HeartIcon filled={p.favorite} size={16} />
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-        </>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }
