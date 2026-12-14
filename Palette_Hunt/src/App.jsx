@@ -8,6 +8,7 @@ import Onboarding from "./pages/Onboarding";
 import SplashScreen from "./pages/SplashScreen";
 import { COLORS, EASE, THEMES } from "./pages/shared";
 import CreatePalettePage from "./pages/CreatePalettePage";
+import PickColorsPage from "./pages/PickColorsPage";
 
 const BUTTON_SIZE = 60;
 const BUTTON_GAP = 85;
@@ -211,13 +212,13 @@ export default function App() {
     );
   };
 
-  const addPalette = () => {
+  const addPalette = (colors) => {
     setPalettes((prev) => [
       {
         id: Date.now(),
         title: "パレットタイトル",
         favorite: false,
-        colors: Array.from({ length: 5 }, randomColor),
+        colors: colors || Array.from({ length: 5 }, randomColor),
       },
       ...prev,
     ]);
@@ -359,12 +360,19 @@ export default function App() {
           )}
           {page === "create" && (
             <CreatePalettePage
-              onManual={() => {
-                // TODO: tela "自分でつくる" (ainda não existe)
-              }}
+              onManual={() => openPage("manual")}
               onAuto={() => {
-                addPalette();          // por enquanto gera uma paleta aleatória
-                openPage("palette");   // e volta para a lista
+                addPalette();
+                openPage("palette");
+              }}
+            />
+          )}
+          {page === "manual" && (
+            <PickColorsPage
+              photos={photos}
+              onSave={(colors) => {
+                addPalette(colors);
+                openPage("palette");
               }}
             />
           )}
@@ -488,7 +496,7 @@ export default function App() {
                 <div style={barItemStyle(3)}>
                   <button
                     className="tap"
-                    style={barButtonStyle(page === "palette")}
+                    style={barButtonStyle(page === "palette" || page === "create" || page === "manual")}
                     aria-label="Palette"
                     onClick={() => openPage("palette")}
                   >
