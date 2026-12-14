@@ -39,7 +39,7 @@ export default function GoogleMap() {
 
     return (
         <div>
-            <h2>PALETTE HUNT Map</h2>
+            <h2>PALETTE HUNT Map Myat thandar</h2>
             <p>{message}</p>
 
             <div
