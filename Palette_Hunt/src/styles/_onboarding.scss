@@ -1,0 +1,213 @@
+.onboarding {
+    --onboarding-bg: #f4ede4;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--onboarding-bg);
+    color: #050505;
+    font-family: Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.splash-screen {
+    display: grid;
+    place-items: center;
+    animation: splash-appear 350ms ease-out both;
+}
+
+.splash-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(-1px);
+}
+
+.splash-swatches {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.splash-swatches span {
+    width: 27px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.splash-swatches span:nth-child(1) { background: #70b5d0; }
+.splash-swatches span:nth-child(2) { background: #1d4650; }
+.splash-swatches span:nth-child(3) { background: #e3d38c; }
+.splash-swatches span:nth-child(4) { background: #e69a08; }
+.splash-swatches span:nth-child(5) { background: #67401f; }
+
+.splash-title {
+    margin: 0;
+    color: #050505;
+    font-size: clamp(58px, 15vw, 78px);
+    line-height: 1.26;
+    letter-spacing: -0.055em;
+    font-weight: 950;
+    text-align: center;
+}
+
+.splash-title-word {
+    display: block;
+}
+
+.splash-title-letter {
+    display: inline-block;
+    visibility: visible;
+    opacity: 1;
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+@keyframes splash-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.splash-screen { animation: none; }
+}
+
+.onboarding-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 520px);
+    height: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    padding: max(24px, env(safe-area-inset-top)) 8% max(20px, env(safe-area-inset-bottom));
+}
+
+.skip-button {
+    align-self: flex-end;
+    flex: 0 0 auto;
+    z-index: 2;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #050505;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.onboarding-image {
+    display: block;
+    width: 100%;
+    height: min(54%, 480px);
+    min-height: 0;
+    margin-top: clamp(12px, 3.5vh, 30px);
+    object-fit: contain;
+    border-radius: 28px;
+}
+
+.onboarding-content[data-slide="1"] .onboarding-image {
+    height: min(56%, 500px);
+}
+
+.onboarding-content[data-slide="2"] .onboarding-image {
+    height: min(46%, 390px);
+}
+
+.onboarding-label {
+    flex: 0 0 auto;
+    margin: clamp(12px, 2.2vh, 20px) 0 0;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 900;
+}
+
+.onboarding-description {
+    flex: 0 0 auto;
+    margin: clamp(18px, 4.2vh, 38px) 0 0;
+    text-align: center;
+    font-size: clamp(20px, 5.5vw, 24px);
+    line-height: 1.45;
+    font-weight: 800;
+}
+
+.onboarding-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: auto;
+    padding: 18px 0;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.dot.active {
+    background: #050505;
+    transform: scale(1.15);
+}
+
+.onboarding-next {
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(54px, 8vh, 64px);
+    border: 0;
+    border-radius: 32px;
+    background: #050505;
+    color: #fff;
+    font-size: 23px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.onboarding-next:active {
+    transform: scale(0.985);
+}
+
+@media (max-height: 700px) {
+    .onboarding-content {
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .onboarding-image,
+    .onboarding-content[data-slide="1"] .onboarding-image {
+        height: 48%;
+        margin-top: 8px;
+    }
+
+    .onboarding-content[data-slide="2"] .onboarding-image {
+        height: 41%;
+        margin-top: 8px;
+    }
+
+    .onboarding-description {
+        margin-top: 14px;
+        font-size: 19px;
+    }
+
+    .onboarding-dots {
+        padding: 12px 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .onboarding-content {
+        padding-right: 7%;
+        padding-left: 7%;
+    }
+}
