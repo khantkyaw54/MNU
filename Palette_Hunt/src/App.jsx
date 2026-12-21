@@ -208,6 +208,12 @@ export default function App() {
     );
   };
 
+  const renamePalette = (id, title) => {
+    setPalettes((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, title } : p))
+    );
+  };
+
   const addPalette = (colors, info = {}) => {
     setPalettes((prev) => [
       {
@@ -410,6 +416,7 @@ export default function App() {
             <PaletteDetailPage
               palette={palettes.find((p) => p.id === detailId)}
               onExport={() => openPage("export")}
+              onRename={(title) => renamePalette(detailId, title)}
             />
           )}
           {page === "export" && (

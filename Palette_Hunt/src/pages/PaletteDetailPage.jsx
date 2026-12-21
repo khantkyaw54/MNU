@@ -31,8 +31,30 @@ function CheckIcon() {
     );
 }
 
-export default function PaletteDetailPage({ palette, onExport }) {
+function PencilIcon() {
+    return (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16z" />
+            <line x1="13.5" y1="6.5" x2="17.5" y2="10.5" />
+        </svg>
+    );
+}
+
+const iconButton = {
+    border: "none",
+    background: "transparent",
+    color: COLORS.text,
+    padding: 6,
+    display: "flex",
+    cursor: "pointer",
+    flexShrink: 0,
+};
+
+export default function PaletteDetailPage({ palette, onExport, onRename }) {
     const [copied, setCopied] = useState(null);
+    const [editing, setEditing] = useState(false);
+    const [draft, setDraft] = useState("");
 
     if (!palette) {
         return (
@@ -50,6 +72,17 @@ export default function PaletteDetailPage({ palette, onExport }) {
         }
         setCopied(index);
         setTimeout(() => setCopied(null), 1500);
+    };
+
+    const startEdit = () => {
+        setDraft(palette.title);
+        setEditing(true);
+    };
+
+    const saveTitle = () => {
+        const next = draft.trim();
+        if (next && next !== palette.title) onRename(next);
+        setEditing(false);
     };
 
     const date = palette.createdAt ? palette.createdAt.replace(/\//g, ".") : "";
@@ -83,10 +116,75 @@ export default function PaletteDetailPage({ palette, onExport }) {
                 ))}
             </div>
 
-            {/* Nome e informações */}
-            <div style={{ fontSize: 28, fontWeight: 800, marginTop: 28 }}>
-                {palette.title}
+            {/* Nome (com lápis para editar) */}
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    marginTop: 28,
+                    minHeight: 40,
+                }}
+            >
+                {editing ? (
+                    <>
+                        <input
+                            autoFocus
+                            value={draft}
+                            maxLength={30}
+                            onChange={(e) => setDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") saveTitle();
+                                if (e.key === "Escape") setEditing(false);
+                            }}
+                            aria-label="Palette name"
+                            style={{
+                                flex: 1,
+                                minWidth: 0,
+                                border: "none",
+                                borderBottom: `2px solid ${COLORS.text}`,
+                                background: "transparent",
+                                color: COLORS.text,
+                                fontSize: 24,
+                                fontWeight: 800,
+                                fontFamily: "inherit",
+                                padding: "0 0 4px",
+                                outline: "none",
+                            }}
+                        />
+                        <button
+                            className="tap"
+                            aria-label="Save name"
+                            onClick={saveTitle}
+                            style={iconButton}
+                        >
+                            <CheckIcon />
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <span
+                            style={{
+                                fontSize: 28,
+                                fontWeight: 800,
+                                minWidth: 0,
+                                wordBreak: "break-word",
+                            }}
+                        >
+                            {palette.title}
+                        </span>
+                        <button
+                            className="tap"
+                            aria-label="Edit name"
+                            onClick={startEdit}
+                            style={iconButton}
+                        >
+                            <PencilIcon />
+                        </button>
+                    </>
+                )}
             </div>
+
             <div
                 style={{
                     fontFamily: "'Jost', sans-serif",
@@ -126,14 +224,7 @@ export default function PaletteDetailPage({ palette, onExport }) {
                                 className="tap"
                                 aria-label={`Copy ${hex}`}
                                 onClick={() => copy(hex, i)}
-                                style={{
-                                    border: "none",
-                                    background: "transparent",
-                                    color: COLORS.text,
-                                    padding: 6,
-                                    display: "flex",
-                                    cursor: "pointer",
-                                }}
+                                style={iconButton}
                             >
                                 {copied === i ? <CheckIcon /> : <CopyIcon />}
                             </button>
