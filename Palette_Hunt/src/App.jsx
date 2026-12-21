@@ -138,7 +138,6 @@ const randomColor = () =>
   `hsl(${Math.floor(Math.random() * 360)} ${30 + Math.random() * 30}% ${35 + Math.random() * 40}%)`;
 
 const THEME_KEY = "palette-hunt-theme";
-const ONBOARDING_KEY = "palette-hunt-onboarded";
 
 export default function App() {
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -166,25 +165,15 @@ export default function App() {
     }
   };
 
-  // Onboarding: aparece só na primeira vez (ou quando reaberto nas Settings)
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    try {
-      return localStorage.getItem(ONBOARDING_KEY) !== "done";
-    } catch {
-      return true;
-    }
-  });
+  // Always show onboarding after the loading screen.
+  const [showOnboarding, setShowOnboarding] = useState(true);
 
   const finishOnboarding = () => {
     setShowOnboarding(false);
-    try {
-      localStorage.setItem(ONBOARDING_KEY, "done");
-    } catch {
-      // sem armazenamento: vai aparecer de novo na próxima vez
-    }
   };
 
   const [locateSignal, setLocateSignal] = useState(0);
+  const [currentCoordinates, setCurrentCoordinates] = useState(null);
   const [photos, setPhotos] = useState([]);
   const [favoritePhotoIds, setFavoritePhotoIds] = useState([]);
   const [palettes, setPalettes] = useState(INITIAL_PALETTES);
@@ -309,7 +298,11 @@ export default function App() {
 
       {/* Mapa */}
       <div style={{ position: "absolute", inset: 0 }}>
-        <MapTest locateSignal={locateSignal} savedPhotos={photos} />
+        <MapTest
+          locateSignal={locateSignal}
+          savedPhotos={photos}
+          onPositionChange={setCurrentCoordinates}
+        />
       </div>
 
       {/* Páginas */}
@@ -379,6 +372,7 @@ export default function App() {
             onSave={savePhoto}
             onDelete={deletePhotos}
             photos={photos}
+            currentCoordinates={currentCoordinates}
           />
         </div>
       )}
