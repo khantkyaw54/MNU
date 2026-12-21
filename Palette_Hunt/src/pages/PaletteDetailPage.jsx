@@ -31,7 +31,7 @@ function CheckIcon() {
     );
 }
 
-export default function PaletteDetailPage({ palette }) {
+export default function PaletteDetailPage({ palette, onExport }) {
     const [copied, setCopied] = useState(null);
 
     if (!palette) {
@@ -99,7 +99,7 @@ export default function PaletteDetailPage({ palette }) {
             </div>
 
             {/* Lista de cores */}
-            <div style={{ marginTop: 22, paddingBottom: 20 }}>
+            <div style={{ marginTop: 22 }}>
                 {palette.colors.map((c, i) => {
                     const hex = toHex(c);
                     return (
@@ -141,6 +141,27 @@ export default function PaletteDetailPage({ palette }) {
                     );
                 })}
             </div>
+
+            {/* 書き出し */}
+            <button
+                className="tap"
+                onClick={onExport}
+                style={{
+                    display: "block",
+                    width: "calc(100% - 48px)",
+                    height: 56,
+                    borderRadius: 28,
+                    border: "none",
+                    background: COLORS.text,
+                    color: COLORS.bg,
+                    fontSize: 16,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    margin: "22px 24px 20px",
+                }}
+            >
+                書き出し
+            </button>
         </div>
     );
 }
