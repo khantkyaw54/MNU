@@ -42,7 +42,7 @@ export default function PickColorsPage({ photos, onSave }) {
         }
     };
 
-    const canSave = chosen.length >= MIN;
+    const canUse = chosen.length >= MIN;
 
     return (
         <div
@@ -75,7 +75,7 @@ export default function PickColorsPage({ photos, onSave }) {
                 </div>
             ) : (
                 <>
-                    {/* FIXO: título, instrução e as 5 cores escolhidas */}
+                    {/* FIXO: título, instrução, cores escolhidas e botão */}
                     <div style={{ flexShrink: 0, paddingTop: 20 }}>
                         <div style={{ fontSize: 18, fontWeight: 700 }}>好きな色を選ぶ</div>
                         <div style={{ fontSize: 13, marginTop: 12 }}>
@@ -117,6 +117,30 @@ export default function PickColorsPage({ photos, onSave }) {
                             })}
                         </div>
 
+                        {/* このパレットを使う */}
+                        <button
+                            className="tap"
+                            disabled={!canUse}
+                            onClick={() => onSave(chosen)}
+                            style={{
+                                display: "block",
+                                width: "calc(100% - 64px)",
+                                height: 56,
+                                borderRadius: 28,
+                                border: "none",
+                                background: COLORS.text,
+                                color: COLORS.bg,
+                                fontSize: 16,
+                                fontWeight: 700,
+                                cursor: canUse ? "pointer" : "default",
+                                opacity: canUse ? 1 : 0.3,
+                                transition: "opacity 200ms ease",
+                                margin: "22px 32px 0",
+                            }}
+                        >
+                            このパレットを使う
+                        </button>
+
                         <div
                             style={{
                                 height: 1,
@@ -127,42 +151,15 @@ export default function PickColorsPage({ photos, onSave }) {
 
                         <div
                             style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
+                                fontFamily: "'Jost', sans-serif",
+                                fontSize: 18,
+                                fontWeight: 800,
+                                textTransform: "uppercase",
                                 marginTop: 20,
                                 marginBottom: 16,
                             }}
                         >
-                            <div
-                                style={{
-                                    fontFamily: "'Jost', sans-serif",
-                                    fontSize: 18,
-                                    fontWeight: 800,
-                                    textTransform: "uppercase",
-                                }}
-                            >
-                                Your Collection
-                            </div>
-
-                            {canSave && (
-                                <button
-                                    className="tap"
-                                    onClick={() => onSave(chosen)}
-                                    style={{
-                                        border: "none",
-                                        borderRadius: 16,
-                                        padding: "6px 14px",
-                                        background: COLORS.text,
-                                        color: COLORS.bg,
-                                        fontSize: 12,
-                                        fontWeight: 700,
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    保存
-                                </button>
-                            )}
+                            Your Collection
                         </div>
                     </div>
 
