@@ -4,5 +4,6 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  // The production site is hosted in this subdirectory on Lolipop.
+  base: '/Platte_Hunt/',
 })
