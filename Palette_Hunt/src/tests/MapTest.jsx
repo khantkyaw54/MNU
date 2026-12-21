@@ -1,172 +1,165 @@
+import { useEffect, useRef, useState } from "react";
+import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+const DEFAULT_CENTER = { lat: 35.6812, lng: 139.7671 };
 
-const DEFAULT_CENTER = [35.6812, 139.7671];
-
-const userIcon = L.divIcon({
-    className: "",
-    html: `
-    <div style="
-      width:72px;
-      height:72px;
-      border-radius:50%;
-      background:rgba(0,0,0,0.08);
-      display:flex;
-      align-items:center;
-      justify-content:center;">
-      <div style="
-        width:18px;
-        height:18px;
-        border-radius:50%;
-        background:#333;
-        border:2px solid #fff;">
-      </div>
-    </div>
-  `,
-    iconSize: [72, 72],
-    iconAnchor: [36, 36],
-});
+function circleSymbol(color, scale, fillOpacity = 1, strokeWeight = 3) {
+    const validColor = /^#[\da-f]{3,8}$/i.test(color) ? color : "#8FA58E";
+    return {
+        path: window.google.maps.SymbolPath.CIRCLE,
+        scale,
+        fillColor: validColor,
+        fillOpacity,
+        strokeColor: "#FFFFFF",
+        strokeWeight,
+    };
+}
 
 export default function MapTest({
     locateSignal = 0,
     savedPhotos = [],
+    onPositionChange,
 }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
-    const markerRef = useRef(null);
+    const userHaloRef = useRef(null);
+    const userMarkerRef = useRef(null);
     const positionRef = useRef(null);
     const photoMarkersRef = useRef([]);
+    const [mapReady, setMapReady] = useState(false);
+    const [mapError, setMapError] = useState(false);
 
     useEffect(() => {
-        const map = L.map(containerRef.current, {
-            center: DEFAULT_CENTER,
-            zoom: 17,
-            zoomControl: false,
-            attributionControl: false,
-        });
+        const mapElement = containerRef.current;
+        let cancelled = false;
+        let watchId;
 
-        L.tileLayer(
-            "https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",
-            {
-                subdomains: "abcd",
-                maxZoom: 20,
-            }
-        ).addTo(map);
-
-        L.control
-            .attribution({ position: "topright", prefix: false })
-            .addAttribution("© OpenStreetMap contributors © CARTO")
-            .addTo(map);
-
-        mapRef.current = map;
-
-        let firstFix = true;
-
-        const watchId = navigator.geolocation?.watchPosition(
-            (pos) => {
-                const latlng = [
-                    pos.coords.latitude,
-                    pos.coords.longitude,
-                ];
-
-                positionRef.current = latlng;
-
-                if (!markerRef.current) {
-                    markerRef.current = L.marker(latlng, {
-                        icon: userIcon,
-                        interactive: false,
-                    }).addTo(map);
-                } else {
-                    markerRef.current.setLatLng(latlng);
-                }
-
-                if (firstFix) {
-                    map.setView(latlng, 17);
-                    firstFix = false;
-                }
-            },
-            (err) => console.warn("Location error:", err.message),
-            { enableHighAccuracy: true }
-        );
-
-        return () => {
-            if (watchId !== undefined) {
-                navigator.geolocation.clearWatch(watchId);
+        async function initializeMap() {
+            const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+            if (!key) {
+                setMapError(true);
+                return;
             }
 
-            map.remove();
-            mapRef.current = null;
-            markerRef.current = null;
-            photoMarkersRef.current = [];
-        };
-    }, []);
+            try {
+                setOptions({ key, v: "weekly" });
+                const { Map } = await importLibrary("maps");
+                if (cancelled || !mapElement) return;
 
-    // Return to current position
-    useEffect(() => {
-        if (locateSignal === 0) return;
+                const map = new Map(mapElement, {
+                    center: DEFAULT_CENTER,
+                    zoom: 16,
+                    minZoom: 3,
+                    mapTypeId: "roadmap",
+                    disableDefaultUI: true,
+                    keyboardShortcuts: false,
+                    clickableIcons: false,
+                    gestureHandling: "greedy",
+                    backgroundColor: "#F4EDE6",
+                    styles: [
+                        { featureType: "all", elementType: "geometry", stylers: [{ color: "#F4F0EA" }] },
+                        { featureType: "all", elementType: "labels.text.fill", stylers: [{ color: "#79756F" }] },
+                        { featureType: "all", elementType: "labels.text.stroke", stylers: [{ color: "#FAF8F4" }, { weight: 3 }] },
+                        { featureType: "road", elementType: "geometry.fill", stylers: [{ color: "#FFFDF9" }, { saturation: -100 }] },
+                        { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#E8E2D9" }, { saturation: -100 }] },
+                        { featureType: "road.highway", elementType: "geometry.fill", stylers: [{ color: "#EAE3D8" }] },
+                        { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#DCD3C7" }] },
+                        { featureType: "poi", elementType: "geometry.fill", stylers: [{ color: "#E9EDE4" }] },
+                        { featureType: "poi", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+                        { featureType: "transit", stylers: [{ visibility: "off" }] },
+                        { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#D9E5DF" }] },
+                    ],
+                });
 
-        if (mapRef.current && positionRef.current) {
-            mapRef.current.flyTo(positionRef.current, 17);
+                mapRef.current = map;
+                setMapReady(true);
+
+                watchId = navigator.geolocation?.watchPosition(
+                    ({ coords }) => {
+                        const position = { lat: coords.latitude, lng: coords.longitude };
+                        positionRef.current = position;
+                        onPositionChange?.(position);
+
+                        if (!userMarkerRef.current) {
+                            userHaloRef.current = new window.google.maps.Marker({
+                                map,
+                                position,
+                                icon: circleSymbol("#30312F", 22, 0.12, 0),
+                                clickable: false,
+                                zIndex: 8,
+                            });
+                            userMarkerRef.current = new window.google.maps.Marker({
+                                map,
+                                position,
+                                title: "Your location",
+                                icon: circleSymbol("#30312F", 8),
+                                clickable: false,
+                                zIndex: 10,
+                            });
+                            map.setCenter(position);
+                        } else {
+                            userHaloRef.current?.setPosition(position);
+                            userMarkerRef.current.setPosition(position);
+                        }
+                    },
+                    (error) => console.warn("Location error:", error.message),
+                    { enableHighAccuracy: true, maximumAge: 10000 }
+                );
+            } catch (error) {
+                console.error("Google Maps could not be loaded.", error);
+                if (!cancelled) setMapError(true);
+            }
         }
+
+        initializeMap();
+        return () => {
+            cancelled = true;
+            if (watchId !== undefined) navigator.geolocation?.clearWatch(watchId);
+            photoMarkersRef.current.forEach((marker) => marker.setMap(null));
+            userHaloRef.current?.setMap(null);
+            userMarkerRef.current?.setMap(null);
+            mapRef.current = null;
+            if (mapElement) mapElement.replaceChildren();
+        };
+    }, [onPositionChange]);
+
+    useEffect(() => {
+        if (!locateSignal || !mapRef.current || !positionRef.current) return;
+        mapRef.current.panTo(positionRef.current);
+        mapRef.current.setZoom(16);
     }, [locateSignal]);
 
-    // Display saved photo colors on the map
     useEffect(() => {
         const map = mapRef.current;
-        if (!map) return;
+        if (!mapReady || !map) return;
 
-        photoMarkersRef.current.forEach((marker) => {
-            map.removeLayer(marker);
-        });
-
+        photoMarkersRef.current.forEach((marker) => marker.setMap(null));
         photoMarkersRef.current = [];
 
-        savedPhotos.forEach((photo) => {
-            if (!photo.coordinates) return;
+        savedPhotos.forEach((photo, index) => {
+            const latitude = photo.coordinates?.latitude;
+            const longitude = photo.coordinates?.longitude;
+            if (typeof latitude !== "number" || typeof longitude !== "number") return;
 
-            const { latitude, longitude } = photo.coordinates;
-
-            if (
-                typeof latitude !== "number" ||
-                typeof longitude !== "number"
-            ) return;
-
-            const icon = L.divIcon({
-                className: "",
-                html: `
-          <div style="
-            width:28px;
-            height:28px;
-            border-radius:50%;
-            background:${photo.color};
-            border:3px solid white;
-            box-shadow:0 2px 6px rgba(0,0,0,.3);
-          "></div>
-        `,
-                iconSize: [34, 34],
-                iconAnchor: [17, 17],
-            });
-
-            const marker = L.marker(
-                [latitude, longitude],
-                { icon }
-            ).addTo(map);
-
-            photoMarkersRef.current.push(marker);
+            photoMarkersRef.current.push(new window.google.maps.Marker({
+                map,
+                position: { lat: latitude, lng: longitude },
+                title: photo.name || `Saved color ${index + 1}`,
+                icon: circleSymbol(photo.color, 18),
+                // Keep the location dot dark above the saved color circle.
+                zIndex: 9,
+            }));
         });
-    }, [savedPhotos]);
+    }, [savedPhotos, mapReady]);
 
     return (
-        <div
-            ref={containerRef}
-            style={{
-                width: "100%",
-                height: "100%",
-                position: "relative",
-                zIndex: 0,
-            }}
-        />
+        <div className="google-map-screen">
+            <div className="google-map-canvas" ref={containerRef} aria-label="Palette Hunt map" />
+            {mapError && (
+                <div className="google-map-error" role="alert">
+                    Google Map could not load. Check the API key, Maps JavaScript API access, billing, and allowed website URLs.
+                </div>
+            )}
+        </div>
     );
 }
