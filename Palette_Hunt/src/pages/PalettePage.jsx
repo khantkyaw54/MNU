@@ -11,7 +11,7 @@ function PlusIcon() {
     );
 }
 
-export default function PalettePage({ palettes, onToggleFavorite, onAdd }) {
+export default function PalettePage({ palettes, onToggleFavorite, onAdd, onOpen }) {
     const [tab, setTab] = useState("all");
 
     const list = tab === "fav" ? palettes.filter((p) => p.favorite) : palettes;
@@ -76,10 +76,12 @@ export default function PalettePage({ palettes, onToggleFavorite, onAdd }) {
                         {list.map((p, i) => (
                             <div
                                 key={p.id}
+                                onClick={() => onOpen(p.id)}
                                 style={{
                                     background: COLORS.cardSoft,
                                     borderRadius: 22,
                                     padding: 10,
+                                    cursor: "pointer",
                                     animation: "pageIn 450ms cubic-bezier(0.22,1,0.36,1) both",
                                     animationDelay: `${Math.min(i, 6) * 60}ms`,
                                 }}
@@ -109,7 +111,10 @@ export default function PalettePage({ palettes, onToggleFavorite, onAdd }) {
                                     <button
                                         className="tap"
                                         aria-label="Favorite"
-                                        onClick={() => onToggleFavorite(p.id)}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onToggleFavorite(p.id);
+                                        }}
                                         style={{
                                             border: "none",
                                             background: "transparent",
