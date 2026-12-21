@@ -13,6 +13,7 @@ import AutoGeneratePage from "./pages/AutoGeneratePage";
 import EditPalettePage from "./pages/EditPalettePage";
 import SavePalettePage from "./pages/SavePalettePage";
 import PaletteDetailPage from "./pages/PaletteDetailPage";
+import ExportPalettePage from "./pages/ExportPalettePage";
 
 const BUTTON_SIZE = 60;
 const BUTTON_GAP = 85;
@@ -413,7 +414,16 @@ export default function App() {
             />
           )}
           {page === "detail" && (
-            <PaletteDetailPage palette={palettes.find((p) => p.id === detailId)} />
+            <PaletteDetailPage
+              palette={palettes.find((p) => p.id === detailId)}
+              onExport={() => openPage("export")}
+            />
+          )}
+          {page === "export" && (
+            <ExportPalettePage
+              palette={palettes.find((p) => p.id === detailId)}
+              onClose={() => openPage("detail")}
+            />
           )}
         </div>
       )}
@@ -535,8 +545,7 @@ export default function App() {
                 <div style={barItemStyle(3)}>
                   <button
                     className="tap"
-                    style={barButtonStyle(["palette", "create", "manual", "auto", "edit", "save", "detail"].includes(page))}
-                    aria-label="Palette"
+                    style={barButtonStyle(["palette", "create", "manual", "auto", "edit", "save", "detail", "export"].includes(page))} aria-label="Palette"
                     onClick={() => openPage("palette")}
                   >
                     <PaletteIcon />
