@@ -389,6 +389,8 @@ export default function CameraTest({
             id: crypto.randomUUID(),
             src: capturedPhoto,
             color: selectedColor,
+            // Preserve the five colors extracted from this exact photo for the collection card.
+            colors: colorOptions.length ? colorOptions : [selectedColor],
             hex: selectedColor.toUpperCase(),
             location: locationName,
             coordinates,
